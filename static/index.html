@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licra | Clause generator</title>
+<style>body{max-width:48rem;margin:2rem auto;padding:0 1rem;font:1rem/1.5 system-ui}label{display:block;margin:.5rem 0}textarea{width:100%;box-sizing:border-box}button{padding:.5rem}</style>
+<h1>Licra clause generator</h1>
+<p>Choose the terms to include in a custom license draft. The Python generator runs on your device using WebAssembly.
+Prefer the original questionnaire? <a href="./wizard.html">Open the v1 license wizard</a>.</p>
+<p role="status" id="status">Loading the generator…</p>
+<form><fieldset><legend>Clauses</legend><div id="clauses"></div></fieldset>
+<button disabled>Generate license</button></form>
+<label>Generated draft<textarea readonly rows="16"></textarea></label>
+<footer>Runtime: <a href="https://github.com/pyodide/pyodide/tree/0.27.7">Pyodide 0.27.7 source</a>
+ · <a href="./licenses/Pyodide.txt">Pyodide license</a> · <a href="./licenses/CPython.txt">Python license</a>.</footer>
+<script type="module">
+const status = document.querySelector('#status');
+try {
+  const {loadPyodide} = await import('./runtime/pyodide.mjs');
+  const py = await loadPyodide({indexURL: new URL('./runtime/', location.href).href});
+  const source = await fetch('./licra.py');
+  if (!source.ok) throw Error(`Generator: HTTP ${source.status}`);
+  py.FS.writeFile('licra.py', await source.text());
+  const clauses = JSON.parse(py.runPython('import json, licra\njson.dumps(licra.CLAUSES)'));
+  for (const [id, text] of Object.entries(clauses)) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox'; input.name = 'clause'; input.value = id;
+    label.append(input, ` ${id}: ${text}`);
+    document.querySelector('#clauses').append(label);
+  }
+  document.querySelector('button').disabled = false;
+  status.textContent = 'Ready. Your selections stay in this tab.';
+  document.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    const selection = new FormData(event.target).getAll('clause');
+    if (!selection.length) { status.textContent = 'Select at least one clause.'; return; }
+    py.globals.set('selection_json', JSON.stringify(selection));
+    document.querySelector('textarea').value = py.runPython(
+      'licra.generate_license("LicenseRef-MPLS-DYNAMIC-1", json.loads(selection_json))');
+    status.textContent = 'Draft ready to copy.';
+  };
+} catch (error) { status.textContent = `Could not load the generator: ${error.message}`; }
+</script></html>

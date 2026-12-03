@@ -42,11 +42,17 @@ def prompt_selection():
     user_input = input("> ").strip()
     return user_input.split()
 
-if __name__ == "__main__":
+def main():
     if len(sys.argv) > 1:
         clause_ids = sys.argv[1:]
     else:
         clause_ids = prompt_selection()
 
-    spdx_id = "LicenseRef-MPLS-DYNAMIC-1"
-    print(generate_license(spdx_id, clause_ids))
+    unknown = [key for key in clause_ids if key not in CLAUSES]
+    if unknown:
+        sys.exit("Unknown clauses: " + ", ".join(unknown))
+    print(generate_license("LicenseRef-MPLS-DYNAMIC-1", clause_ids))
+
+
+if __name__ == "__main__":
+    main()

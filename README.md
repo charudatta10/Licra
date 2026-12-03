@@ -14,7 +14,8 @@ Run `uv run licra` without arguments for the list and interactive prompt.
 The [v1 questionnaire](https://charudatta10.github.io/Licra/wizard.html)
 is a separate, standalone HTML tool recovered from the Rust release. For the
 historical Rust CLI and its documentation see [v1.0.0](https://github.com/charudatta10/Licra/releases/tag/v1.0.0).
-Archived license examples remain in `_archive/license/`.
+The [original MPLS examples](https://github.com/charudatta10/Licra/tree/1dbe6bad1ae4aff9abe22d8d2dd06d7b6b58e492/_archive/license)
+are available in Git history.
 
 To preview the actual Pages artifact:
 
